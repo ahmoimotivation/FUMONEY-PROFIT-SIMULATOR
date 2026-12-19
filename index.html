@@ -2326,7 +2326,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;/tr&gt;
       &lt;/tfoot&gt;
     &lt;/table&gt;
-    &lt;p class=&quot;text-small text-muted&quot;&gt;支付手续费沿用 10 月的收入占比，WABA 按广告预算比例估算。&lt;/p&gt;
+    &lt;p class=&quot;text-small text-muted&quot;&gt;支付手续费沿用 10 月的收入占比。WABA 按 11 月基准估算：未税广告费 × 3.5855%，再加 WABA 的 SST 和 WHT。&lt;/p&gt;
   &lt;/section&gt;
 
   &lt;section class=&quot;pnl-section pnl-fixed&quot; aria-labelledby=&quot;pnl-fixed-heading&quot;&gt;
@@ -2924,7 +2924,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     outputs.get(key).push(cell);
   }
 
-  // October amounts are stored in cents. WABA and gateway charges use the October ratios.
+  // October amounts are stored in cents. Gateway charges use the October ratios.
   const october = Object.freeze({
     organicRegistrations: 327,
     adsRegistrations: 356,
@@ -2933,7 +2933,6 @@ html&gt;body{padding:0}&lt;/style&gt;
     revenue: 10629072,
     adNet: 1821978,
     adGross: 1967736,
-    wabaNet: 18200,
     stripe: 151033,
     payex: 138989,
     zoom: 33856,
@@ -2943,6 +2942,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   const octoberRegistrations = october.organicRegistrations + october.adsRegistrations;
   const fixed = october.zoom + october.skool + october.hotlink;
   const commissionRate = .075;
+  const wabaNetToAdNet = 0.03585458246667; // November baseline, before SST and WHT.
   const salesSstRate = 8 / 108;
   const stripeRate = october.stripe / october.revenue;
   const payexRate = october.payex / october.revenue;
@@ -3047,7 +3047,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     const adSst = round(adNet * .08);
     const adGross = adNet + adSst;
     const adWht = round(adNet * .08);
-    const wabaNet = round(adNet * (october.wabaNet / october.adNet));
+    const wabaNet = round(adNet * wabaNetToAdNet);
     const waba = wabaNet + 2 * round(wabaNet * .08);
     const salesSst = round(revenue * salesSstRate);
     const stripe = round(revenue * stripeRate);
@@ -3868,7 +3868,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   </div>
 
   <section id="actuals-pnl" aria-label="实际业绩损益表">
-    <p class="actuals-pnl-note">以已记录的营收和未税广告费计算。未填的成本沿用模拟器估算；每个有记录的月份各计一次固定成本。净利与分成是估算，直到该期间的成本均已填入。佣金沿用模拟器公式；亏损月份的估算佣金可能是负数，可改填实付金额。</p>
+    <p class="actuals-pnl-note">以已记录的营收和未税广告费计算。未填的成本沿用模拟器估算；11 月起，WABA 按未税广告费的 3.5855% 估算，再加 SST 和 WHT；更早月份保留原比例。每个有记录的月份各计一次固定成本。净利与分成是估算，直到该期间的成本均已填入。佣金沿用模拟器公式；亏损月份的估算佣金可能是负数，可改填实付金额。</p>
     <div class="actuals-metrics actuals-pnl-kpis"><div><dt>总成本</dt><dd data-actual-pnl="cost">—</dd></div><div><dt>项目净利</dt><dd data-actual-pnl="profit">—</dd></div><div><dt>净利率</dt><dd id="actuals-pnl-margin">—</dd></div><div><dt>你的 50% 分成</dt><dd data-actual-pnl="ownShare">—</dd></div></div>
     <p id="actuals-pnl-completeness" class="actuals-pnl-note" aria-live="polite"></p>
     <div class="actuals-pnl-grid"><section class="actuals-pnl-card"><h2>Variable cost · 变动成本</h2><table aria-label="Variable cost · 变动成本"><thead><tr><th scope="col">项目</th><th scope="col">金额</th><th scope="col">占营收</th></tr></thead><tbody><tr><th scope="row">Meta 广告费（未税）</th><td data-actual-pnl="adNet">—</td><td data-actual-share="adNet">—</td></tr><tr><th scope="row">Meta 广告 SST</th><td data-actual-pnl="adSst">—</td><td data-actual-share="adSst">—</td></tr><tr><th scope="row">Meta WHT</th><td data-actual-pnl="adWht">—</td><td data-actual-share="adWht">—</td></tr><tr><th scope="row">WABA（含税）</th><td data-actual-pnl="waba">—</td><td data-actual-share="waba">—</td></tr><tr><th scope="row">销售 SST</th><td data-actual-pnl="salesSst">—</td><td data-actual-share="salesSst">—</td></tr><tr><th scope="row">Stripe 手续费</th><td data-actual-pnl="stripe">—</td><td data-actual-share="stripe">—</td></tr><tr><th scope="row">Payex 手续费</th><td data-actual-pnl="payex">—</td><td data-actual-share="payex">—</td></tr><tr><th scope="row">销售佣金</th><td data-actual-pnl="commission">—</td><td data-actual-share="commission">—</td></tr><tr class="actuals-pnl-key"><th scope="row">变动成本合计</th><td data-actual-pnl="variable">—</td><td data-actual-share="variable">—</td></tr></tbody></table></section><section class="actuals-pnl-card"><h2>Fixed cost · 固定成本</h2><table aria-label="Fixed cost · 固定成本"><thead><tr><th scope="col">项目</th><th scope="col">金额</th><th scope="col">占营收</th></tr></thead><tbody><tr><th scope="row">Zoom</th><td data-actual-pnl="zoom">—</td><td data-actual-share="zoom">—</td></tr><tr><th scope="row">Skool</th><td data-actual-pnl="skool">—</td><td data-actual-share="skool">—</td></tr><tr><th scope="row">Hotlink</th><td data-actual-pnl="hotlink">—</td><td data-actual-share="hotlink">—</td></tr><tr class="actuals-pnl-key"><th scope="row">固定成本合计</th><td data-actual-pnl="fixed">—</td><td data-actual-share="fixed">—</td></tr></tbody></table></section><section class="actuals-pnl-card"><h2>Profit sharing · 利润分成</h2><table aria-label="Profit sharing · 利润分成"><thead><tr><th scope="col">项目</th><th scope="col">金额</th><th scope="col">占营收</th></tr></thead><tbody><tr><th scope="row">总营收</th><td data-actual-pnl="revenue">—</td><td data-actual-share="revenue">—</td></tr><tr class="actuals-pnl-key"><th scope="row">总成本</th><td data-actual-pnl="cost">—</td><td data-actual-share="cost">—</td></tr><tr><th scope="row">扣除其他成本后</th><td data-actual-pnl="beforeCommission">—</td><td data-actual-share="beforeCommission">—</td></tr><tr class="actuals-pnl-key"><th scope="row">项目净利／亏损</th><td data-actual-pnl="profit">—</td><td data-actual-share="profit">—</td></tr><tr><th scope="row">你的 50% 分成</th><td data-actual-pnl="ownShare">—</td><td data-actual-share="ownShare">—</td></tr><tr><th scope="row">MTC 的 50% 分成</th><td data-actual-pnl="mtcShare">—</td><td data-actual-share="mtcShare">—</td></tr></tbody></table></section></div>
@@ -4332,7 +4332,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   function modelActualCosts(records, overrides = {}) {
     const adNet = records.reduce((a,r) => a + r.adsSpendCents, 0);
     const revenue = records.reduce((a,r) => a + totalRevenue(r), 0);
-    const wabaNet = roundMoney(adNet * (18200 / 1821978));
+    const historicalWaba = records.length > 0 && records.every(r => r.date < "2026-11-01");
+    const wabaNetToAdNet = historicalWaba ? 18200 / 1821978 : 0.03585458246667;
+    const wabaNet = roundMoney(adNet * wabaNetToAdNet);
     const p = {adNet, revenue, adSst:roundMoney(adNet * .08), adWht:roundMoney(adNet * .08),
       waba:wabaNet + 2 * roundMoney(wabaNet * .08), salesSst:roundMoney(revenue * 8 / 108),
       stripe:roundMoney(revenue * 151033 / 10629072), payex:roundMoney(revenue * 138989 / 10629072),
